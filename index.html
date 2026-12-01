@@ -265,6 +265,71 @@ button:focus-visible{
   .sd-sticker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 }
 
+
+/* Sticker Drop - dark ember gallery */
+:root{
+ --bg:#080706;--panel:#15100e;--panel2:#21130f;
+ --cyan:#ff6338;--blue:#ff3d20;--purple:#a52d16;
+ --text:#fff5ef;--muted:#b49b90;--card:#17100d;
+ --border:#ff603526;--shadow:0 12px 30px #0009;
+}
+body{
+ background:radial-gradient(ellipse at 10% 0%,#4b160f55,transparent 38%),
+ radial-gradient(ellipse at 95% 35%,#5b210f30,transparent 34%),#080706;
+}
+.logo{background:linear-gradient(145deg,#ff7a35,#b51d12);color:#fff;box-shadow:0 0 25px #ff4b263d}
+.brand h1 span{color:#ff7040}
+.menu{border-color:#ff633844;background:#1b100d;color:#fff}
+.hero{background:linear-gradient(120deg,#29100d,#43170f 65%,#160c09);border-color:#ff65384a;box-shadow:0 12px 35px #9b260f22}
+.hero .tag{color:#ffc0a4}
+.hero button{color:#fff;background:linear-gradient(110deg,#ff7b35,#d92e19);box-shadow:0 5px 20px #f34b2844}
+.hero-art,.categories{display:none!important}
+.section-head h3{color:#fff0e8}
+.section-head button{color:#ff7848}
+.search{background:#170f0c;border-color:#ff63382d}
+.search input{color:#fff}
+.search input::placeholder{color:#a58b80}
+.sticker-card{
+ min-width:0;overflow:hidden;border-radius:17px;
+ background:linear-gradient(155deg,#1b120f,#100c0a);
+ border:1px solid #ff63382b;box-shadow:0 8px 22px #0006;
+ transition:transform .22s,border-color .22s,box-shadow .22s;
+}
+.sticker-media{
+ aspect-ratio:1/1;display:grid;place-items:center;
+ padding:9px;overflow:hidden;
+ background:radial-gradient(circle,#35170f,#120d0b 72%);
+}
+.sticker-media img,.sticker-media video{width:100%;height:100%;object-fit:contain}
+.sticker-actions{display:flex;align-items:center;gap:7px;padding:9px}
+.sticker-pack-name{padding:0 9px 9px;color:#e6c8b9;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sticker-add{
+ flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+ padding:10px 5px;border-radius:10px;text-decoration:none;color:white;
+ font-size:11px;font-weight:800;background:linear-gradient(110deg,#ff7137,#c92717);
+ box-shadow:0 4px 13px #d9341f35;
+}
+.sticker-add svg,.sticker-fav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sticker-fav{
+ flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;
+ border-radius:10px;color:#c6a99c;background:#ffffff08;border:1px solid #ffffff20;
+}
+.sticker-fav.on{color:#ff624c;background:#ff4d2818;border-color:#ff624c77}
+.sticker-fav.on svg{fill:#ff624c}
+.bottom-nav{background:#0d0908ed;border-color:#ff63382b}
+.nav-btn{color:#9d8276}
+.nav-btn .ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.active{color:#ff7849;background:#ff542019}
+.toast{background:#24130e;border-color:#ff633866;color:#fff1e9}
+.profile{background:radial-gradient(ellipse at 50% 0%,#ff633822,transparent 65%),#17100d;border-color:#ff633844}
+@media(min-width:560px){.packs{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}}
+@media(min-width:850px){.packs{grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}}
+@media(min-width:1150px){.packs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(hover:hover){
+ .sticker-card:hover{transform:translateY(-4px);border-color:#ff704b88;box-shadow:0 15px 32px #0009,0 0 18px #ff4c2415}
+ .sticker-add:hover{filter:brightness(1.15)}
+}
+
 </style></head>
 <body>
 <main class="app">
@@ -360,163 +425,152 @@ const tg = window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
 
+
 let packs = [];
+let allStickers = [];
+let activeCategory = "all";
+let favorites = JSON.parse(localStorage.getItem("sd_sticker_favs") || "[]");
 
-const telegramLinks = {
- "sexygirlssssss":"https://t.me/addstickers/sexygirlssssss",
- "ws_EWH5E_by_StickersSNL_bot":"https://t.me/addstickers/ws_EWH5E_by_StickersSNL_bot",
- "ws_NR2JN_by_SLN_Stk_bot":"https://t.me/addstickers/ws_NR2JN_by_SLN_Stk_bot",
- "ws_AJZ4Q_by_Stickers_SoyLaNet_bot":"https://t.me/addstickers/ws_AJZ4Q_by_Stickers_SoyLaNet_bot",
- "ws_PVZ9H_by_SoylanetFun_bot":"https://t.me/addstickers/ws_PVZ9H_by_SoylanetFun_bot",
- "ws_LQBDA_by_SLNstick_bot":"https://t.me/addstickers/ws_LQBDA_by_SLNstick_bot",
- "ws_WLB5V_by_SoylanetSTK_bot":"https://t.me/addstickers/ws_WLB5V_by_SoylanetSTK_bot",
- "ws_CE8KT_by_SLN_Stk_bot":"https://t.me/addstickers/ws_CE8KT_by_SLN_Stk_bot",
- "ws_56S3A_by_SoylanetSTK_bot":"https://t.me/addstickers/ws_56S3A_by_SoylanetSTK_bot"
-};
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+ }[c]));
+}
 
-const packIds = {
- "sexygirlssssss":3,
- "ws_EWH5E_by_StickersSNL_bot":4,
- "ws_NR2JN_by_SLN_Stk_bot":5,
- "ws_AJZ4Q_by_Stickers_SoyLaNet_bot":6,
- "ws_PVZ9H_by_SoylanetFun_bot":7,
- "ws_LQBDA_by_SLNstick_bot":8,
- "ws_WLB5V_by_SoylanetSTK_bot":10,
- "ws_CE8KT_by_SLN_Stk_bot":11,
- "ws_56S3A_by_SoylanetSTK_bot":12
-};
+function toast(msg){
+ const el=document.getElementById("toast");
+ if(!el)return;
+ el.textContent=msg;
+ el.classList.add("show");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.classList.remove("show"),2300);
+}
+
+function stickerHTML(sticker){
+ const src="stickers/assets/"+encodeURI(sticker.file);
+ if(sticker.is_video){
+  return `<video src="${src}" autoplay muted loop playsinline preload="none"></video>`;
+ }
+ return `<img src="${src}" loading="lazy" alt="Sticker">`;
+}
+
+function stickerCard(sticker){
+ const file=escapeHTML(sticker.file);
+ const setName=escapeHTML(sticker.set_name);
+ const packName=escapeHTML(sticker.pack_name);
+ const url="https://t.me/addstickers/"+encodeURIComponent(sticker.set_name);
+ const isFav=favorites.includes(sticker.file);
+
+ return `<article class="sticker-card" data-file="${file}">
+  <div class="sticker-media">${stickerHTML(sticker)}</div>
+  <div class="sticker-actions">
+   <a class="sticker-add" href="${url}" target="_blank" rel="noopener" aria-label="إضافة الملصق عبر تيليجرام">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+   </a>
+   <button class="sticker-fav ${isFav?"on":""}" data-fav="${file}" aria-label="إضافة للمفضلة">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.6Z"/></svg>
+   </button>
+  </div>
+  <span class="sticker-pack-name">${packName}</span>
+ </article>`;
+}
+
+function renderGallery(id, items){
+ const el=document.getElementById(id);
+ if(!el)return;
+ el.innerHTML=items.map(stickerCard).join("");
+ observeStickerVideos(el);
+}
+
+let stickerObserver=null;
+
+function observeStickerVideos(root){
+ const videos=root.querySelectorAll("video");
+ if(!("IntersectionObserver" in window)){
+  videos.forEach(v=>v.play().catch(()=>{}));
+  return;
+ }
+ if(!stickerObserver){
+  stickerObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    const video=entry.target;
+    if(entry.isIntersecting){
+     video.play().catch(()=>{});
+    }else{
+     video.pause();
+    }
+   });
+  },{rootMargin:"100px"});
+ }
+ videos.forEach(video=>stickerObserver.observe(video));
+}
+
+function render(){
+ const query=(
+  document.getElementById("searchInput")?.value ||
+  document.getElementById("packSearch")?.value || ""
+ ).trim().toLowerCase();
+
+ const filtered=allStickers.filter(sticker=>
+  !query ||
+  sticker.pack_name.toLowerCase().includes(query) ||
+  sticker.set_name.toLowerCase().includes(query) ||
+  sticker.file.toLowerCase().includes(query)
+ );
+
+ renderGallery("homePacks",filtered.slice(0,36));
+ renderGallery("allPacks",filtered);
+ const favs=allStickers.filter(sticker=>favorites.includes(sticker.file));
+ renderGallery("favoritePacks",favs);
+
+ const empty=document.getElementById("emptyFavorites");
+ if(empty)empty.style.display=favs.length?"none":"block";
+}
+
+function toggleStickerFavorite(file){
+ favorites=favorites.includes(file)
+  ?favorites.filter(item=>item!==file)
+  :[...favorites,file];
+ localStorage.setItem("sd_sticker_favs",JSON.stringify(favorites));
+ render();
+}
+
+["homePacks","allPacks","favoritePacks"].forEach(id=>{
+ const el=document.getElementById(id);
+ if(!el)return;
+ el.addEventListener("click",event=>{
+  const button=event.target.closest("[data-fav]");
+  if(button){
+   event.preventDefault();
+   toggleStickerFavorite(button.dataset.fav);
+  }
+ });
+});
 
 async function loadPacks(){
- try {
-  const response = await fetch("stickers/manifest.json");
-  if(!response.ok) throw new Error("Manifest unavailable");
+ try{
+  const response=await fetch("stickers/manifest.json");
+  if(!response.ok)throw new Error("Manifest unavailable");
 
-  const data = await response.json();
+  const data=await response.json();
+  packs=data.filter(pack=>Array.isArray(pack.stickers)&&pack.stickers.length);
 
-  packs = data
-   .filter(p => p.stickers && p.stickers.length && packIds[p.set_name])
-   .map(p => ({
-    id:packIds[p.set_name],
-    name:p.name,
-    emoji:p.stickers[0]?.emoji || "🎁",
-    desc:"Telegram Sticker Collection",
-    cat:"fun",
-    count:p.stickers.length,
-    telegramUrl:telegramLinks[p.set_name],
-    items:p.stickers
-   }));
+  allStickers=packs.flatMap(pack=>
+   pack.stickers.map(sticker=>({
+    ...sticker,
+    set_name:pack.set_name,
+    pack_name:pack.name
+   }))
+  );
 
-  packTelegramLinks = Object.fromEntries(packs.map(p => [p.id, p.telegramUrl]));
   render();
- } catch(error) {
+  console.log("Loaded sticker count:",allStickers.length);
+ }catch(error){
   console.error("Sticker loading error:",error);
   toast("تعذر تحميل الملصقات. تحقق من ملفات الموقع");
  }
 }
 
-function stickerHTML(s){
- const src = "stickers/assets/" + encodeURI(s.file);
-
- if(s.is_video){
-  return `<video src="${src}" autoplay muted loop playsinline preload="none"
-   style="width:100%;height:100%;object-fit:contain"></video>`;
- }
-
- return `<img src="${src}" loading="lazy" alt="Sticker"
-  style="width:100%;height:100%;object-fit:contain">`;
-}
-
-let favorites = JSON.parse(localStorage.getItem("sd_favs")||"[]");
-let activeCategory = "all";
-
-function toast(msg){
- const el=document.getElementById("toast");
- el.textContent=msg;el.classList.add("show");
- clearTimeout(window.toastTimer);
- window.toastTimer=setTimeout(()=>el.classList.remove("show"),2300);
-}
-
-function card(p){
- const isFav=favorites.includes(p.id);
- const preview=p.items.slice(0,4).map(s =>
-  `<div style="height:65px;display:flex;align-items:center;justify-content:center;overflow:hidden">${stickerHTML(s)}</div>`
- ).join("");
-
- return `<article class="pack">
- <div class="pack-art">${p.emoji}</div>
- <div class="pack-info">
- <h4>${p.name}</h4>
- <p>${p.desc}</p>
- <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0">${preview}</div>
- <small>🎁 ${p.items.length} Stickers</small>
- <div class="pack-actions">
- <button class="download" onclick="openPack(${p.id})">View Collection ↗</button>
- <button class="favorite ${isFav?'on':''}" onclick="toggleFav(${p.id})">${isFav?'♥':'♡'}</button>
- </div></div></article>`;
-}
-
-function render(){
- const query=(document.getElementById("searchInput")?.value||"").trim();
- const packQuery=(document.getElementById("packSearch")?.value||"").trim();
- const filtered=packs.filter(p=>{
-  const catOK=activeCategory==="all"||p.cat===activeCategory;
-  const q=(query||packQuery).toLowerCase();
-  return catOK&&(!q||p.name.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q));
- });
- document.getElementById("homePacks").innerHTML=filtered.slice(0,4).map(card).join("");
- document.getElementById("allPacks").innerHTML=filtered.map(card).join("");
- const favs=packs.filter(p=>favorites.includes(p.id));
- document.getElementById("favoritePacks").innerHTML=favs.map(card).join("");
- document.getElementById("emptyFavorites").style.display=favs.length?"none":"block";
-}
-function toggleFav(id){
- favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
- localStorage.setItem("sd_favs",JSON.stringify(favorites));render();
-}
-// روابط حزم تيليجرام: نضيف الروابط الحقيقية بعد نشر الحزم عبر @Stickers
-let packTelegramLinks = {};
-
-
-async function openPack(id) {
- const p = packs.find(x => x.id === id);
- if (!p) return;
-
-
- let modal = document.getElementById("packModal");
- if (!modal) {
-  modal = document.createElement("div");
-  modal.id = "packModal";
-  modal.style.cssText = "position:fixed;inset:0;z-index:9999;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px";
-  document.body.appendChild(modal);
- }
-
- const stickers = p.items.map(s =>
-  `<div style="background:#8881;border-radius:13px;padding:8px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;overflow:hidden">${stickerHTML(s)}</div>`
- ).join("");
-
- modal.innerHTML = `
- <div class="sd-modal-panel">
- <button onclick="closePackModal()" style="float:left;border:0;background:transparent;font-size:25px;color:inherit">✕</button>
- <div style="font-size:45px;margin:12px">${p.emoji}</div>
- <h2>${p.name}</h2>
- <p>${p.desc}</p>
- <p>${p.items.length} Stickers</p>
- <div class="sd-sticker-grid">
- ${stickers}
- </div>
- <button onclick="toggleFav(${p.id});this.textContent=favorites.includes(${p.id})?'♥ Added to Favorites':'♡ Add to Favorites'"
- style="padding:12px 18px;border:0;border-radius:12px;background:#e94b91;color:white;font-weight:bold;margin:5px">♡ Add to Favorites</button>
- <a href="${p.telegramUrl}" target="_blank" rel="noopener"
- style="display:block;padding:13px;border-radius:12px;background:#229ED9;color:white;text-decoration:none;font-weight:bold;margin-top:8px">Add Stickers on Telegram ↗</a>
- </div>`;
-
- modal.style.display = "flex";
-}
-
-function closePackModal(){
- const m=document.getElementById("packModal");
- if(m)m.style.display="none";
-}
 function updateTelegramProfile(){
  const user = window.Telegram?.WebApp?.initDataUnsafe?.user;
  const photo = document.getElementById("sdProfilePhoto");
